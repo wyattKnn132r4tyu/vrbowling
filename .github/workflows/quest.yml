@@ -9,7 +9,8 @@ concurrency:
   cancel-in-progress: true
 env:
   GODOT: 4.7.2-stable
-  VENDORS: 5.2.1-stable
+  OPENXR: 1.1.54
+  APKTOOL: 3.0.3
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,7 +22,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/dl
-          key: godot-${{ env.GODOT }}-vendors-${{ env.VENDORS }}
+          key: godot-${{ env.GODOT }}-openxr-${{ env.OPENXR }}
       # Same debug key every time, so a new build installs over the old one.
       - uses: actions/cache@v4
         with:
@@ -33,17 +34,15 @@ jobs:
           base=https://github.com/godotengine/godot/releases/download/$GODOT
           [ -f godot.zip ] || curl -fsSL -o godot.zip $base/Godot_v${GODOT}_linux.x86_64.zip
           [ -f templates.tpz ] || curl -fsSL -o templates.tpz $base/Godot_v${GODOT}_export_templates.tpz
-          [ -f vendors.zip ] || curl -fsSL -o vendors.zip https://github.com/GodotVR/godot_openxr_vendors/releases/download/$VENDORS/godotopenxrvendorsaddon.zip
+          [ -f loader.aar ] || curl -fsSL -o loader.aar https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/download/release-$OPENXR/openxr_loader_for_android-$OPENXR.aar
+          [ -f apktool.jar ] || curl -fsSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v$APKTOOL/apktool_$APKTOOL.jar
           sudo unzip -qp godot.zip | sudo tee /usr/local/bin/godot > /dev/null && sudo chmod +x /usr/local/bin/godot
           T=~/.local/share/godot/export_templates/${GODOT/-/.}
           mkdir -p $T && unzip -qoj templates.tpz 'templates/android*' 'templates/version.txt' -d $T
           [ -f ~/key/debug.keystore ] || keytool -genkeypair -keystore ~/key/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
       - name: Set up the project
         run: |
-          unzip -qo ~/dl/vendors.zip 'asset/addons/*' -d /tmp/v && mkdir -p addons && cp -r /tmp/v/asset/addons/godotopenxrvendors addons/
-          T=~/.local/share/godot/export_templates/${GODOT/-/.}
-          mkdir -p android/build build && unzip -qo $T/android_source.zip -d android/build
-          echo -n "${GODOT/-/.}" > android/.build_version && touch android/build/.gdignore
+          mkdir -p build
           mkdir -p ~/.config/godot
           V=$(echo $GODOT | cut -d. -f1,2)
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$ANDROID_HOME" "$HOME/key/debug.keystore" > ~/.config/godot/editor_settings-$V.tres
@@ -54,9 +53,9 @@ jobs:
           test $(grep -c '| total' /tmp/play.log) -eq 6
       - name: Export
         run: |
-          godot --headless --verbose --path . --export-debug Quest build/vrbowling.apk 2>&1 | tail -150
-          test -s build/vrbowling.apk
-          unzip -l build/vrbowling.apk | grep -iE 'libgodot|openxr'
+          export PATH=$PATH:$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          godot --headless --path . --export-debug Quest build/flat.apk 2>&1 | tail -30
+          python3 tools/quest_apk.py build/flat.apk ~/dl/loader.aar ~/dl/apktool.jar ~/key/debug.keystore build/vrbowling.apk
       - uses: actions/upload-artifact@v4
         with:
           name: vrbowling-apk
