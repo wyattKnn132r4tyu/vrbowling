@@ -1,0 +1,7 @@
+.godot/
+android/
+addons/godotopenxrvendors/
+build/
+__pycache__/
+*.apk
+*.keystore
