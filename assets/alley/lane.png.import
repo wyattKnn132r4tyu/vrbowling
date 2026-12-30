@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg7bnq6e47i04"
-path="res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.ctex"
+path.s3tc="res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.s3tc.ctex"
+path.etc2="res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/alley/lane.png"
-dest_files=["res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.ctex"]
+dest_files=["res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.s3tc.ctex", "res://.godot/imported/lane.png-329054d86b243412762f22446cf1de00.etc2.ctex"]
 
 [params]
 

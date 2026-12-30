@@ -8,11 +8,11 @@ def boards(path,light,dark,seam,seed):
     def fft_noise(sx,sy):                                   # tileable stretched noise
         k=np.fft.rfft2(r.normal(size=(H,W))); fy=np.fft.fftfreq(H)[:,None]*H; fxx=np.fft.rfftfreq(W)[None]*W
         o=np.fft.irfft2(k*np.exp(-(fy/sy)**2-(fxx/sx)**2),s=(H,W)); return ((o-o.mean())/o.std()).astype('f4')
-    grain=fft_noise(520,7); fine=fft_noise(900,40); broad=fft_noise(60,3)
+    grain=fft_noise(420,5); fine=fft_noise(800,24); broad=fft_noise(45,3)
     for i in range(n):                                      # each board gets its own offset so grain never crosses a seam
         m=b==i; s=int(r.integers(H)); grain[:,m]=np.roll(grain[:,m],s,0); broad[:,m]=np.roll(broad[:,m],s,0)
     y=np.arange(H)/H; joint=r.random((n,2)); tone=r.normal(0,1,(n,3)); seg=((y[:,None]>joint[:,0].min(0)*0+joint[b,0][None])*1+(y[:,None]>joint[b,1][None])*1)%2
-    t=.5+.13*grain+.05*fine+.10*broad+.16*np.where(seg==0,tone[b,0][None],tone[b,1][None])
+    t=.5+.055*grain+.02*fine+.07*broad+.20*np.where(seg==0,tone[b,0][None],tone[b,1][None])
     c=np.array(dark)[None,None]*(1-np.clip(t,0,1)[...,None])+np.array(light)[None,None]*np.clip(t,0,1)[...,None]
     c=c*(1-seam*np.exp(-(np.minimum(fx,1-fx)/.018)**2))[None,:,None]
     for i in range(n):

@@ -1,7 +1,7 @@
 class_name Alley
 extends Node3D
 ## Loads the baked room, its reflection copy, the lane surface, masking art and lighting for moving objects.
-const EXPOSURE := 1.5
+const EXPOSURE := 1.9
 var env: Environment
 
 func _ready() -> void:
@@ -49,7 +49,7 @@ func _ready() -> void:
 	var sky := Sky.new()
 	var pano := PanoramaSkyMaterial.new()
 	pano.panorama = load("res://assets/alley/pano.hdr")
-	pano.energy_multiplier = EXPOSURE
+	pano.energy_multiplier = 3.2
 	sky.sky_material = pano
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
@@ -65,9 +65,10 @@ func _ready() -> void:
 	we.environment = env
 	add_child(we)
 	var deck := OmniLight3D.new() # the bright pin deck, for the moving pins only
-	deck.position = Vector3(0, 0.95, -(Lane.LENGTH - 0.35))
-	deck.omni_range = 2.2
-	deck.light_energy = 1.6
+	deck.position = Vector3(0, 1.0, -(Lane.LENGTH - 0.75))
+	deck.omni_range = 3.0
+	deck.omni_attenuation = 0.7
+	deck.light_energy = 2.4
 	deck.light_color = Color(1, 0.97, 0.92)
 	add_child(deck)
 

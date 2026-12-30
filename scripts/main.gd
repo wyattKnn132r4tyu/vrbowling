@@ -36,6 +36,11 @@ func _ready() -> void:
 	_load_balls()
 	board.position = Vector3(0, 2.73, -0.545)
 	add_child(board)
+	for i in [-2, -1, 1, 2]: # neighbours' monitors
+		var idle := Scoreboard.new()
+		idle.position = Vector3(i * 1.784, 2.73, -0.545)
+		add_child(idle)
+		idle.show_score([], "Lane %d" % (i + 3), ["Open lane"])
 	var bar := BoxMesh.new()
 	bar.size = Vector3(1.45, 0.16, 0.05)
 	var bm := StandardMaterial3D.new()
@@ -97,7 +102,7 @@ static func make_pin() -> ArrayMesh:
 	for j in pts.size() - 1:
 		for i in seg:
 			var k := j * (seg + 1) + i
-			for q in [k, k + seg + 1, k + 1, k + 1, k + seg + 1, k + seg + 2]: st.add_index(q)
+			for q in [k, k + 1, k + seg + 1, k + 1, k + seg + 2, k + seg + 1]: st.add_index(q)
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.roughness = 0.28

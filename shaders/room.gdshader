@@ -17,5 +17,6 @@ void fragment() {
 		if (abs(lx) < LANE_HALF && hit.z < 0.0 && hit.z > -19.15) discard;
 	}
 	vec3 l = texture(light, UV2).rgb;
-	ALBEDO = COLOR.rgb * l * l * 4.0 * exposure;
+	if (local.y < 0.02 && wpos.z < -0.01 && wpos.z > -17.6) l = vec3(0.40, 0.375, 0.34); // gutters get too few atlas texels, so use their average light
+	ALBEDO = pow(COLOR.rgb, vec3(0.8)) * (l * l * 4.0 + 0.03) * exposure;
 }
